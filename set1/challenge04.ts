@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import {breakSingleByteXor} from './challenge03.ts'
+import {breakSingleByteXor} from './utils.ts'
 
 const lines = readFileSync('data04.txt', 'utf8')
   .split('\n')
@@ -7,12 +7,12 @@ const lines = readFileSync('data04.txt', 'utf8')
   .filter(Boolean);
 
 
-let max = {text: '', ves: 0, key: -1};
+let max = {text: '', score: 0, key: -1};
 
 for (let line of lines) {
   const lineRes = breakSingleByteXor(Buffer.from(line, 'hex'))
 
-  if (lineRes.ves >= max.ves) {
+  if (lineRes.score > max.score) {
     max = lineRes;
   }
 }
