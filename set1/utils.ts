@@ -103,3 +103,13 @@ export function breakRepeatingKeyXor(buf: Buffer): { key: Buffer, text: string }
     text: resultBuffer.toString('utf8')
   }
 }
+
+export function chunks(buf: Buffer, size: number): Buffer[] {
+  const output: Buffer[] = []
+
+  for (let i = 0; i < buf.length; i += size) {
+    output.push(buf.subarray(i, i + size))
+  }
+
+  return output
+}
