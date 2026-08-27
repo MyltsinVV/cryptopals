@@ -39,3 +39,67 @@ export function repeatingKeyXor(buf: Buffer, key: Buffer): Buffer {
 
   return output
 }
+
+export function hammingDistance(a: Buffer, b: Buffer): number {
+  if (a.length !== b.length) throw new Error('разные длины')
+
+  let count = 0
+
+  for (const byte of xor(a, b)) {
+    const byte2 = byte.toString(2)
+
+    for (let j = 0; j < byte2.length; j++) {
+      if (byte2[j] === '1') count++
+    }
+  }
+
+  return count
+}
+
+export function findKeysize(buf: Buffer, sampleBlocks = 15): number {
+  const arr: {keysize: number, score: number}[] = []
+
+  for (let keysize = 2; keysize <= 40; keysize++) {
+    const blocks = Array.from({length: sampleBlocks}, (_, i) => buf.subarray(i * keysize, (i + 1) * keysize))
+
+    let total = 0
+    let pairs = 0
+
+    for (let i = 0; i < blocks.length; i++) {
+      for (let j = i + 1; j < blocks.length; j++) {
+        total += hammingDistance(blocks[i], blocks[j]);
+        pairs++
+      }
+    }
+
+    arr.push({keysize, score: total / pairs / keysize})
+  }
+
+  arr.sort((a, b) => a.score - b.score)
+
+  return arr[0].keysize
+}
+
+export function breakRepeatingKeyXor(buf: Buffer): { key: Buffer, text: string } {
+  const keysize = findKeysize(buf)
+  const keyBytes = []
+
+  for (let i = 0; i < keysize; i++) {
+    const arr = []
+
+    for (let j = i; j < buf.length; j += keysize) {
+      arr.push(buf[j])
+    }
+
+    keyBytes.push(breakSingleByteXor(Buffer.from(arr)).key)
+  }
+
+
+  const keyBuffer = Buffer.from(keyBytes)
+  const resultBuffer = repeatingKeyXor(buf, keyBuffer)
+
+  return {
+    key: keyBuffer,
+    text: resultBuffer.toString('utf8')
+  }
+}
