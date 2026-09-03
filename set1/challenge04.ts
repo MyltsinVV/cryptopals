@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import {breakSingleByteXor} from './utils.ts'
+import {breakSingleByteXor} from '../utils.ts'
 
 const lines = readFileSync('data04.txt', 'utf8')
   .split('\n')

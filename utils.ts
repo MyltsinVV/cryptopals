@@ -113,3 +113,9 @@ export function chunks(buf: Buffer, size: number): Buffer[] {
 
   return output
 }
+
+export function padPKCS7(buf: Buffer, size: number): Buffer {
+  const addSize = size - (buf.length % size)
+
+  return Buffer.concat([buf, Buffer.alloc(addSize, addSize)])
+}

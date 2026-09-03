@@ -1,4 +1,4 @@
-import {breakRepeatingKeyXor, findKeysize, hammingDistance} from './utils.ts'
+import {breakRepeatingKeyXor, findKeysize, hammingDistance} from '../utils.ts'
 import {readFileSync} from 'node:fs'
 
 const str1 = 'this is a test'

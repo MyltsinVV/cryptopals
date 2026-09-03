@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs'
-import {chunks} from './utils.ts'
+import {chunks} from '../utils.ts'
 
 const lines = readFileSync('data08.txt', 'utf8')
   .split('\n')
