@@ -122,6 +122,20 @@ export function padPKCS7(buf: Buffer, size: number): Buffer {
   return Buffer.concat([buf, Buffer.alloc(addSize, addSize)])
 }
 
+export function ecbDecrypt(buf: Buffer, key: Buffer, autoPadding = true): Buffer {
+  const decipher = createDecipheriv('aes-128-ecb', key, null)
+  decipher.setAutoPadding(autoPadding)
+
+  return  Buffer.concat([decipher.update(buf), decipher.final()])
+}
+
+export function ecbEncrypt(buf: Buffer, key: Buffer, autoPadding = true): Buffer {
+  const cipher = createCipheriv('aes-128-ecb', key, null)
+  cipher.setAutoPadding(autoPadding)
+
+  return  Buffer.concat([cipher.update(buf), cipher.final()])
+}
+
 function aesDecryptBlock(block: Buffer, key: Buffer): Buffer {
   const d = createDecipheriv('aes-128-ecb', key, null);
   d.setAutoPadding(false);
