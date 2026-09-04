@@ -1,3 +1,5 @@
+import {createCipheriv, createDecipheriv} from 'node:crypto'
+
 export function xor(a: Buffer, b: Buffer): Buffer {
   if (a.length !== b.length) throw new Error('разная длина')
 
@@ -118,4 +120,45 @@ export function padPKCS7(buf: Buffer, size: number): Buffer {
   const addSize = size - (buf.length % size)
 
   return Buffer.concat([buf, Buffer.alloc(addSize, addSize)])
+}
+
+function aesDecryptBlock(block: Buffer, key: Buffer): Buffer {
+  const d = createDecipheriv('aes-128-ecb', key, null);
+  d.setAutoPadding(false);
+
+  return Buffer.concat([d.update(block), d.final()]);
+}
+
+export function cbcDecrypt(buf: Buffer, key: Buffer, iv: Buffer): Buffer {
+  const output: Buffer[] = []
+  let prev: Buffer = iv
+
+  for (const chunk of chunks(buf, 16)) {
+    const plain = xor(aesDecryptBlock(chunk, key), prev)
+    output.push(plain)
+    prev = chunk
+  }
+
+  return Buffer.concat(output)
+}
+
+function aesEncryptBlock(block: Buffer, key: Buffer): Buffer {
+  const d = createCipheriv('aes-128-ecb', key, null);
+  d.setAutoPadding(false);
+
+  return Buffer.concat([d.update(block), d.final()]);
+}
+
+export function cbcEncrypt(buf: Buffer, key: Buffer, iv: Buffer): Buffer {
+  const output: Buffer[] = []
+  let prev: Buffer = iv
+  buf = padPKCS7(buf, 16)
+
+  for (const chunk of chunks(buf, 16)) {
+    const plain = aesEncryptBlock(xor(chunk, prev), key)
+    output.push(plain)
+    prev = plain
+  }
+
+  return Buffer.concat(output)
 }
